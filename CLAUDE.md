@@ -1,0 +1,43 @@
+# Weather app
+
+A public web app. The user enters a location, and the app shows the current weather for it.
+
+## Status
+
+This is a new project. The tech stack, weather provider and hosting are not chosen yet. Ask before choosing any of them, then record the choice here along with the install, run, test and lint commands.
+
+## Core flow
+
+1. The user types a location, such as a city or postal code.
+2. The app turns the text into coordinates (geocoding). If several places match, such as Springfield, let the user pick one.
+3. The app fetches the weather for those coordinates and shows it with the full place name, the units and the time of the reading.
+
+Every search must handle these states: loading, no matching location, weather service down or rate limited, and success.
+
+## Best practices
+
+**Security**
+- Never commit API keys or put them in browser code. This repository is public. Keep keys in server-side environment variables, and commit only a `.env.example` with blank values.
+- If the provider needs a key, call it from our own backend, not from the browser.
+- Validate location input on the server, limit its length, and URL-encode it before passing it on. Escape everything shown on the page.
+- Serve over HTTPS only, and set security headers, including a Content Security Policy.
+- Rate limit our API endpoints so that a stranger can't use up the weather quota.
+
+**Reliability**
+- Set a timeout on every external call, and show a clear, friendly error when one fails. Never show raw errors or stack traces.
+- Cache weather results for a few minutes per location, within the provider's terms.
+
+**Privacy**
+- Ask for browser geolocation only after the user clicks something that needs it. Typing a location must always work.
+- Don't log or store searched locations with anything that identifies the user.
+
+**Accessibility and performance**
+- Meet WCAG 2.2 AA: a labelled search box, full keyboard use, good contrast, and no meaning carried by color or icon alone.
+- Design for phones first.
+- Meet the "good" Core Web Vitals: LCP within 2.5 s, INP within 200 ms, CLS within 0.1.
+
+**Code quality**
+- Keep weather provider code in one module, so the provider can be swapped.
+- Test the core flow and each error state with mocked API responses. Tests must not call the live API.
+- Keep dependencies few and updated, and commit the lockfile.
+- Make small changes through pull requests, and run tests and lint before each one.
