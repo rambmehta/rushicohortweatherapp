@@ -272,6 +272,11 @@ button {
   font-weight: 600;
 }
 
+.sun {
+  margin-top: 0.5rem;
+  border-bottom: 0;
+}
+
 .forecast {
   width: 100%;
   border-collapse: collapse;

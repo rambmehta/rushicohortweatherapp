@@ -29,6 +29,9 @@ test("shows the weather for a single match, using only our own server", async ({
   await expect(page.getByText("28°C", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Reading from Thursday.*24 December.*11:45, local time \(GMT\+5:30\)/)).toBeVisible();
   await expect(page.getByRole("row", { name: /Today Partly cloudy 0% 13°C 29°C/ })).toBeVisible();
+  const sun = page.getByRole("region", { name: "Sunrise and sunset today" });
+  await expect(sun).toContainText("Sunrise07:03");
+  await expect(sun).toContainText("Sunset18:04");
   expect(otherOrigins).toEqual([]);
 });
 

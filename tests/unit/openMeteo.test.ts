@@ -94,6 +94,24 @@ describe("fetchWeather", () => {
     });
   });
 
+  // The polar values are what Open-Meteo sends for Longyearbyen and McMurdo in December.
+  it.each([
+    ["2026-12-24T07:03", "2026-12-24T18:04", { kind: "rises-and-sets", sunrise: "07:03", sunset: "18:04" }],
+    ["2026-12-24T00:00", "2026-12-24T00:00", { kind: "down-all-day" }],
+    ["2026-12-24T00:00", "2026-12-25T00:00", { kind: "up-all-day" }],
+    [null, "2026-12-24T18:04", null],
+    ["soon", "later", null],
+  ])("reads sunrise %j and sunset %j", async (sunrise, sunset, sun) => {
+    mockFetch({ ...forecast, daily: { time: ["2026-12-24"], sunrise: [sunrise], sunset: [sunset] } });
+    expect((await fetchWeather(0, 0)).sun).toEqual(sun);
+  });
+
+  it("uses today's sun, not the first day listed", async () => {
+    const current = { ...forecast.current, time: "2026-12-26T09:00" };
+    mockFetch({ ...forecast, current });
+    expect((await fetchWeather(0, 0)).sun).toMatchObject({ sunrise: "07:04", sunset: "18:05" });
+  });
+
   it("marks missing values and unknown codes as missing", async () => {
     mockFetch({ current: { time: "2026-12-24T11:45", temperature_2m: null, weather_code: 1234 } });
     expect(await fetchWeather(0, 0)).toMatchObject({
@@ -102,6 +120,7 @@ describe("fetchWeather", () => {
       condition: null,
       timeZone: "",
       daily: [],
+      sun: null,
     });
   });
 

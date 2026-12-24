@@ -1,5 +1,5 @@
 import { formatDay, formatObservedAt, formatValue } from "@/lib/format";
-import type { Place, Weather } from "@/lib/weather/types";
+import type { Place, Sun, Weather } from "@/lib/weather/types";
 import { WeatherIcon } from "./WeatherIcon";
 
 export function WeatherReport({ place, weather }: { place: Place; weather: Weather }) {
@@ -65,6 +65,30 @@ export function WeatherReport({ place, weather }: { place: Place; weather: Weath
           </table>
         </>
       )}
+
+      <SunTimes sun={weather.sun} />
     </article>
+  );
+}
+
+function SunTimes({ sun }: { sun: Sun | null }) {
+  return (
+    <section aria-labelledby="sun-heading">
+      <h3 id="sun-heading">Sunrise and sunset today</h3>
+      {sun?.kind === "up-all-day" && <p>The sun stays up all day here today.</p>}
+      {sun?.kind === "down-all-day" && <p>The sun doesn’t rise here today.</p>}
+      {(sun === null || sun.kind === "rises-and-sets") && (
+        <dl className="details sun">
+          <div>
+            <dt>Sunrise</dt>
+            <dd>{sun?.sunrise ?? "Not available"}</dd>
+          </div>
+          <div>
+            <dt>Sunset</dt>
+            <dd>{sun?.sunset ?? "Not available"}</dd>
+          </div>
+        </dl>
+      )}
+    </section>
   );
 }
