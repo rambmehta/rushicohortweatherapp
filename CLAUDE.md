@@ -4,7 +4,24 @@ A public web app. The user enters a location, and the app shows the current weat
 
 ## Status
 
-This is a new project, and the app code does not exist yet. When it does, record the install, run, test and lint commands here.
+The first version is built: location search, current weather and a five-day forecast. It is not deployed yet.
+
+| Task | Command |
+|---|---|
+| Install | `npm install` |
+| Run locally | `npm run dev`, then open http://localhost:3000 |
+| Unit and integration tests | `npm test` |
+| Browser tests | `npm run test:e2e` (builds the app; the first time, run `npx playwright install chromium`) |
+| Lint and type check | `npm run lint` and `npm run typecheck` |
+
+No environment variables are needed. `.env.example` lists the optional ones.
+
+Good to know:
+- `src/lib/weather/openMeteo.ts` is the only file that knows about the provider.
+- Open-Meteo doesn't know every postal code. Indian PIN codes and full UK postcodes find nothing.
+- The browser calls our API with POST, so that searched locations stay out of URLs and access logs.
+- The cache and the rate limits are in memory, so each server instance has its own. On Vercel, add a firewall rate limit rule for a firm limit.
+- Inline `style` attributes are blocked by the Content Security Policy. Use `globals.css`.
 
 ## Stack
 
@@ -12,11 +29,11 @@ This is a new project, and the app code does not exist yet. When it does, record
 |---|---|
 | Framework | Next.js, for both the pages and the server code |
 | Language | TypeScript |
-| Weather and geocoding provider | Not chosen yet |
-| Hosting | Not chosen yet |
-| Test tools | Not chosen yet |
+| Weather and geocoding provider | Open-Meteo, free plan without a key. Non-commercial use only: no ads or subscriptions |
+| Hosting | Vercel |
+| Test tools | Vitest for unit and integration tests, Playwright with axe for browser tests |
 
-Ask before choosing anything marked "Not chosen yet" or changing a choice, then update this table.
+Ask before changing a choice, then update this table.
 
 ## Core flow
 
@@ -65,6 +82,7 @@ Use unit tests for logic, integration tests for our API endpoints, and a few end
 | Geocoding | One match; several matches let the user pick; no match shows a helpful message |
 | Weather fetch | Success; timeout; provider error; rate limited; malformed or incomplete response |
 | Weather display | Full place name, units and reading time are shown; zero and negative temperatures; missing values |
+| Daily forecast | Up to five days with condition, rain chance, low and high; missing values; a bad forecast never hides the current weather |
 | Loading and errors | Loading state appears and clears; errors are friendly and the user can retry; a slow earlier search never replaces a newer one |
 | Caching | A repeat search uses the cache; an expired entry is fetched again; errors are not cached |
 | API protection | Requests over the rate limit are rejected; keys never appear in responses or browser code |
