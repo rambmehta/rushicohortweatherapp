@@ -22,6 +22,12 @@ export interface DayForecast {
   condition: Condition | null;
 }
 
+/** Today's sun at the place. Near the poles it can stay up, or down, all day. */
+export type Sun =
+  | { kind: "rises-and-sets"; sunrise: string; sunset: string }
+  | { kind: "up-all-day" }
+  | { kind: "down-all-day" };
+
 export interface Weather {
   /** Clock time at the place, as YYYY-MM-DDTHH:MM. */
   observedAt: string;
@@ -35,6 +41,7 @@ export interface Weather {
   precipitationMm: number | null;
   condition: Condition | null;
   daily: DayForecast[];
+  sun: Sun | null;
 }
 
 export type WeatherServiceErrorCode = "timeout" | "rate_limited" | "unavailable";

@@ -4,7 +4,7 @@ A public web app. The user enters a location, and the app shows the current weat
 
 ## Status
 
-The first version is built: location search, current weather and a five-day forecast. It is not deployed yet.
+The first version is built: location search, current weather, a five-day forecast, and sunrise and sunset. It is not deployed yet.
 
 | Task | Command |
 |---|---|
@@ -83,6 +83,7 @@ Use unit tests for logic, integration tests for our API endpoints, and a few end
 | Weather fetch | Success; timeout; provider error; rate limited; malformed or incomplete response |
 | Weather display | Full place name, units and reading time are shown; zero and negative temperatures; missing values |
 | Daily forecast | Up to five days with condition, rain chance, low and high; missing values; a bad forecast never hides the current weather |
+| Sunrise and sunset | Today's times at the place; sun up all day; sun down all day; missing values |
 | Loading and errors | Loading state appears and clears; errors are friendly and the user can retry; a slow earlier search never replaces a newer one |
 | Caching | A repeat search uses the cache; an expired entry is fetched again; errors are not cached |
 | API protection | Requests over the rate limit are rejected; keys never appear in responses or browser code |

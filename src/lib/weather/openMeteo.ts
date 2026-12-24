@@ -1,5 +1,5 @@
 import { conditionFromCode } from "./conditions";
-import { WeatherServiceError, type DayForecast, type Place, type Weather } from "./types";
+import { WeatherServiceError, type DayForecast, type Place, type Sun, type Weather } from "./types";
 
 // The only module that knows about Open-Meteo. To change provider, replace this file.
 // API docs: https://open-meteo.com/en/docs and https://open-meteo.com/en/docs/geocoding-api
@@ -139,7 +139,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     longitude: String(longitude),
     current:
       "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,is_day",
-    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset",
     temperature_unit: "celsius",
     wind_speed_unit: "kmh",
     precipitation_unit: "mm",
@@ -164,6 +164,7 @@ export async function fetchWeather(latitude: number, longitude: number): Promise
     precipitationMm: numberOrNull(current.precipitation),
     condition: conditionFromCode(numberOrNull(current.weather_code)),
     daily: parseDaily(body.daily),
+    sun: parseSun(body.daily, observedAt.slice(0, 10)),
   };
 }
 
@@ -183,4 +184,21 @@ function parseDaily(daily: unknown): DayForecast[] {
       },
     ];
   });
+}
+
+/** Times are clock times at the place, such as "2026-12-24T07:03". */
+function parseSun(daily: unknown, today: string): Sun | null {
+  if (!isObject(daily) || !Array.isArray(daily.time)) return null;
+  const index = daily.time.indexOf(today);
+  const sunrise = text(itemAt(daily.sunrise, index));
+  const sunset = text(itemAt(daily.sunset, index));
+  const format = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+  if (!format.test(sunrise) || !format.test(sunset)) return null;
+
+  // Open-Meteo has no "never rises" value. It sends midnight for both when the sun stays down,
+  // and midnight to the next midnight when it stays up.
+  const hoursOfLight = (Date.parse(`${sunset}Z`) - Date.parse(`${sunrise}Z`)) / 3_600_000;
+  if (hoursOfLight <= 0) return { kind: "down-all-day" };
+  if (hoursOfLight >= 24) return { kind: "up-all-day" };
+  return { kind: "rises-and-sets", sunrise: sunrise.slice(11), sunset: sunset.slice(11) };
 }
