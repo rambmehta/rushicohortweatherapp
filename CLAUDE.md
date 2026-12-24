@@ -18,6 +18,7 @@ No environment variables are needed. `.env.example` lists the optional ones.
 
 Good to know:
 - `src/lib/weather/openMeteo.ts` is the only file that knows about the provider.
+- Open-Meteo doesn't know every postal code. Indian PIN codes and full UK postcodes find nothing.
 - The browser calls our API with POST, so that searched locations stay out of URLs and access logs.
 - The cache and the rate limits are in memory, so each server instance has its own. On Vercel, add a firewall rate limit rule for a firm limit.
 - Inline `style` attributes are blocked by the Content Security Policy. Use `globals.css`.

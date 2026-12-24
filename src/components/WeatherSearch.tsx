@@ -131,7 +131,8 @@ export function WeatherSearch() {
 
         {state.step === "no-match" && (
           <p>
-            No place matches “{state.query}”. Check the spelling, or try a nearby city.
+            No place matches “{state.query}”. Check the spelling. Some postal codes aren’t covered, so try the
+            city name instead, in English if you can.
           </p>
         )}
 

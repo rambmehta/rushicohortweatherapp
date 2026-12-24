@@ -41,6 +41,25 @@ describe("searchPlaces", () => {
     expect(url.searchParams.getAll("count")).toEqual(["8"]);
   });
 
+  // Open-Meteo matches a non-Latin name only when asked in a language that uses that script.
+  it.each([
+    ["São Paulo", ["en"]],
+    ["Москва", ["ru", "uk"]],
+    ["पुणे", ["hi", "mr"]],
+    ["北京", ["zh", "ja"]],
+    ["さいたま市", ["ja"]],
+  ])("asks for %s in the languages %j until one matches", async (query, languages) => {
+    const mock = mockFetch({});
+    await searchPlaces(query);
+    expect(mock.mock.calls.map(([url]) => url.searchParams.get("language"))).toEqual(languages);
+  });
+
+  it("stops at the first language that matches", async () => {
+    const mock = mockFetch(pune);
+    expect(await searchPlaces("北京")).toHaveLength(1);
+    expect(mock).toHaveBeenCalledTimes(1);
+  });
+
   it("returns an empty list when nothing matches", async () => {
     mockFetch({ generationtime_ms: 0.5 });
     expect(await searchPlaces("Nowhere")).toEqual([]);

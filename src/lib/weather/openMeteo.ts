@@ -8,6 +8,29 @@ const TIMEOUT_MS = 5000;
 const MAX_PLACES = 8;
 const FORECAST_DAYS = 5;
 
+/**
+ * Open-Meteo matches a non-Latin name only when asked in a language that uses that script,
+ * so these are tried in order. Everything else is searched in English.
+ */
+const SCRIPT_LANGUAGES: [RegExp, string[]][] = [
+  [/[\p{Script=Hiragana}\p{Script=Katakana}]/u, ["ja"]],
+  [/\p{Script=Han}/u, ["zh", "ja"]],
+  [/\p{Script=Hangul}/u, ["ko"]],
+  [/\p{Script=Cyrillic}/u, ["ru", "uk"]],
+  [/\p{Script=Arabic}/u, ["ar", "fa", "ur"]],
+  [/\p{Script=Devanagari}/u, ["hi", "mr"]],
+  [/\p{Script=Bengali}/u, ["bn"]],
+  [/\p{Script=Gujarati}/u, ["gu"]],
+  [/\p{Script=Tamil}/u, ["ta"]],
+  [/\p{Script=Telugu}/u, ["te"]],
+  [/\p{Script=Kannada}/u, ["kn"]],
+  [/\p{Script=Greek}/u, ["el"]],
+  [/\p{Script=Hebrew}/u, ["he"]],
+  [/\p{Script=Thai}/u, ["th"]],
+  [/\p{Script=Georgian}/u, ["ka"]],
+  [/\p{Script=Armenian}/u, ["hy"]],
+];
+
 type Json = Record<string, unknown>;
 
 function isObject(value: unknown): value is Json {
@@ -54,13 +77,22 @@ async function getJson(url: URL, what: string): Promise<Json> {
 }
 
 export async function searchPlaces(query: string): Promise<Place[]> {
+  const languages = SCRIPT_LANGUAGES.find(([script]) => script.test(query))?.[1] ?? ["en"];
+  for (const language of languages) {
+    const places = await searchInLanguage(query, language);
+    if (places.length > 0) return places;
+  }
+  return [];
+}
+
+async function searchInLanguage(query: string, language: string): Promise<Place[]> {
   const url = new URL(
     process.env.OPEN_METEO_GEOCODING_URL || "https://geocoding-api.open-meteo.com/v1/search",
   );
   url.search = new URLSearchParams({
     name: query,
     count: String(MAX_PLACES),
-    language: "en",
+    language,
     format: "json",
   }).toString();
 
