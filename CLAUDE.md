@@ -38,6 +38,25 @@ Every search must handle these states: loading, no matching location, weather se
 
 **Code quality**
 - Keep weather provider code in one module, so the provider can be swapped.
-- Test the core flow and each error state with mocked API responses. Tests must not call the live API.
 - Keep dependencies few and updated, and commit the lockfile.
 - Make small changes through pull requests, and run tests and lint before each one.
+
+## Tests
+
+Every functionality ships with automated tests in the same pull request. A bug fix starts with a test that fails without the fix. Mock the geocoding and weather APIs, because tests must never call the live services.
+
+Use unit tests for logic, integration tests for our API endpoints, and a few end-to-end browser tests for the main user journeys.
+
+| Functionality | Cases to cover |
+|---|---|
+| Location input | Valid city and postal code; empty or spaces only; too long; accents and non-Latin letters; HTML or script text is shown as plain text |
+| Geocoding | One match; several matches let the user pick; no match shows a helpful message |
+| Weather fetch | Success; timeout; provider error; rate limited; malformed or incomplete response |
+| Weather display | Full place name, units and reading time are shown; zero and negative temperatures; missing values |
+| Loading and errors | Loading state appears and clears; errors are friendly and the user can retry; a slow earlier search never replaces a newer one |
+| Caching | A repeat search uses the cache; an expired entry is fetched again; errors are not cached |
+| API protection | Requests over the rate limit are rejected; keys never appear in responses or browser code |
+| Browser geolocation, if added | Asked for only after a click; allowed; denied, with typing still working |
+| Accessibility | Automated accessibility check on each page; full search using only the keyboard |
+
+When you add a functionality, add its row here.
