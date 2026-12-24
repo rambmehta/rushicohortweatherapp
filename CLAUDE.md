@@ -4,7 +4,19 @@ A public web app. The user enters a location, and the app shows the current weat
 
 ## Status
 
-This is a new project. The tech stack, weather provider and hosting are not chosen yet. Ask before choosing any of them, then record the choice here along with the install, run, test and lint commands.
+This is a new project, and the app code does not exist yet. When it does, record the install, run, test and lint commands here.
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Framework | Next.js, for both the pages and the server code |
+| Language | TypeScript |
+| Weather and geocoding provider | Not chosen yet |
+| Hosting | Not chosen yet |
+| Test tools | Not chosen yet |
+
+Ask before choosing anything marked "Not chosen yet" or changing a choice, then update this table.
 
 ## Core flow
 
